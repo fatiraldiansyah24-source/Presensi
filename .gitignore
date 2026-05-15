@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/app/generated/prisma
+
+# debug/test scripts (tidak perlu di production)
+check-*.js
+create-*.js
+test-*.js
+
+# documentation files (optional, bisa di-commit kalau mau)
+# *_EXPLANATION.md
+# *_REPORT.md
+# *_UPDATE.md
+# *_GUIDE.md

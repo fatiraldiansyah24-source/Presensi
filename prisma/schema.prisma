@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model user {
+  id            String    @id
+  nama          String
+  nisn          String?   @unique(map: "User_nisn_key")
+  password      String
+  role          user_role
+  kelas         String?
+  jurusan       String?
+  jenis_kelamin String?
+  absen         absen[]
+  jadwal        jadwal[]
+  waliDi        kelas[]   @relation("WaliKelas")
+  nilai         nilai[]
+}
+
+model jurusan {
+  id        Int      @id @default(autoincrement())
+  nama      String   @unique
+  kode      String   @unique
+  createdAt DateTime @default(now())
+  kelas     kelas[]
+}
+
+model kelas {
+  id          Int      @id @default(autoincrement())
+  nama        String
+  tingkat     String
+  jurusanNama String
+  nomor       Int
+  waliKelasId String?
+  createdAt   DateTime @default(now())
+  jurusan     jurusan  @relation(fields: [jurusanNama], references: [nama])
+  waliKelas   user?    @relation("WaliKelas", fields: [waliKelasId], references: [id])
+
+  @@unique([tingkat, jurusanNama, nomor])
+  @@index([jurusanNama], map: "kelas_jurusanNama_fkey")
+  @@index([waliKelasId], map: "kelas_waliKelasId_fkey")
+}
+
+model absen {
+  id      String       @id
+  tanggal DateTime     @default(now())
+  status  absen_status
+  userId  String
+  jurusan String?
+  kelas   String?
+  user    user         @relation(fields: [userId], references: [id], map: "Absen_userId_fkey")
+
+  @@index([userId], map: "Absen_userId_fkey")
+}
+
+model jadwal {
+  id         String  @id
+  hari       String
+  jamMulai   String
+  jamSelesai String
+  kelas      String
+  jurusan    String
+  mapel      String
+  ruangan    String?
+  guruId     String
+  user       user    @relation(fields: [guruId], references: [id], map: "Jadwal_guruId_fkey")
+
+  @@index([guruId], map: "Jadwal_guruId_fkey")
+}
+
+model nilai {
+  id        String     @id
+  pelajaran String
+  nilai     Int
+  userId    String
+  createdAt DateTime   @default(now())
+  tipe      nilai_tipe
+  user      user       @relation(fields: [userId], references: [id], map: "Nilai_userId_fkey")
+
+  @@index([userId], map: "Nilai_userId_fkey")
+}
+
+enum nilai_tipe {
+  UTS
+  UAS
+  HARIAN
+  TUGAS
+  PRAKTIK
+  UJIAN
+}
+
+enum absen_status {
+  HADIR
+  ALPA
+  SAKIT
+  IZIN
+}
+
+enum user_role {
+  GURU
+  SISWA
+  ADMIN
+}
